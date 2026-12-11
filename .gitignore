@@ -1,0 +1,47 @@
+# Laragon root file
+/index.php
+
+# Environment & secrets
+**/.env
+**/.env.*
+!**/.env.example
+
+# Dependencies & build artifacts
+**/vendor/
+**/node_modules/
+**/public/build/
+**/public/hot/
+**/public/storage
+
+# Storage, sessions, logs, keys & uploads (company operational data)
+**/storage/logs/*
+!**/storage/logs/.gitignore
+**/storage/framework/sessions/*
+!**/storage/framework/sessions/.gitignore
+**/storage/framework/views/*
+!**/storage/framework/views/.gitignore
+**/storage/framework/cache/data/*
+**/storage/framework/testing/
+**/storage/*.key
+**/storage/oauth-*.key
+**/storage/dumps/*
+**/storage/laravel-backups/
+**/storage/app/public/*
+!**/storage/app/public/.gitignore
+**/storage/app/private/*
+**/storage/private_uploads/*
+**/public/uploads/*
+
+# Database dumps, backups & OS files
+*.sql
+*.sql.gz
+*.dump
+*.bak
+*.log
+*.sqlite
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+.phpunit.result.cache
+/.phpunit.cache/

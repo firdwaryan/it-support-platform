@@ -1,0 +1,33 @@
+<?php
+
+return [
+    'info' => 'Pilih opsi yang Anda inginkan untuk laporan aset Anda.',
+    'deleted_user' => 'Pengguna yang dihapus',
+    'send_reminder' => 'Kirim pengingat',
+    'cannot_send_reminder' => 'Pengguna telah dihapus atau tidak ada alamat email sehingga tidak dapat menerima pemberitahun',
+    'reminder_sent' => 'Pengingat terkirim',
+    'reminder_sent_count' => '{0}Tidak ada pengingat dikirim|{1}1 pengingat dikirim|[2,*]:count pengingat dikirim',
+    'acceptance_deleted' => 'Permintaan penerimaan dihapus',
+    'acceptance_request' => 'Permintaan penerimaan',
+    'custom_export' => [
+        'asset_company' => 'Perusahaan Aset',
+        'asset_serial' => 'Serial Number Aset',
+        'assigned_asset_tag' => 'Kode Aset Terpakai',
+        'user_address' => 'Alamat Pengguna',
+        'user_company' => 'Perusahaan Pengguna',
+        'user_city' => 'Kota Pengguna',
+        'user_state' => 'Provinsi Pengguna',
+        'user_country' => 'Negara Pengguna',
+        'user_zip' => 'Kode Pos Pengguna',
+        'target_notes' => 'Catatan',
+    ],
+    'open_saved_template' => 'Buka Templat yang Tersimpan',
+    'save_template' => 'Simpan Templat',
+    'select_a_template' => 'Pilih Templat',
+    'template_name' => 'Nama Templat',
+    'update_template' => 'Perbarui Templat',
+    'share_template' => 'Bagikan Templat Ini',
+    'template_shared' => 'Templat dibagikan kepada Anda',
+    'template_shared_with_others' => 'Templat dibagikan ke pengguna lain',
+    'template_not_shared' => 'Templat tidak dibagikan',
+];

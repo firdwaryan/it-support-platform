@@ -1,0 +1,143 @@
+@extends('layouts/default')
+
+{{-- Page title --}}
+@section('title')
+{{ trans('general.dashboard') }}
+@parent
+@stop
+
+
+{{-- Page content --}}
+@section('content')
+
+<x-container>
+
+    @if ($snipeSettings->dashboard_message != '')
+        <div class="row">
+            <div class="col-md-12">
+                <div class="box box-default">
+                    <div class="box-body">
+                        {!! Helper::parseEscapedMarkedown($snipeSettings->dashboard_message) !!}
+                    </div>
+                </div>
+            </div>
+        </div>
+    @endif
+
+    {{-- Top-boxes summary + empty-inventory shortcut are admin-only.
+         Non-admins with view access to at least one HasCalendarEvents
+         adopter reach this dashboard (see DashboardController::index),
+         but the count boxes read as global inventory and the create-
+         first-thing shortcuts assume admin-shaped permissions. The
+         widget section below stays visible for everyone since each
+         widget component already gates itself with @can and Companyable-
+         scopes its queries. --}}
+    @if (auth()->user()->hasAccess('admin'))
+        <x-dashboard.top-boxes :counts="$counts" />
+    @endif
+
+    {{-- Empty-inventory shortcut is also admin-only. Non-admins take
+         the @else branch below and see the widget section, whose
+         queries Companyable-scope to what the caller can see. --}}
+    @if (auth()->user()->hasAccess('admin') && $counts['grand_total'] == 0)
+        <x-dashboard.empty-inventory-shortcut />
+    @else
+        <x-dashboard.index />
+    @endif
+
+    {{-- Adjust-quantity modal wiring for the low-stock widget's
+         inline replenish button. Same shared modal used on the
+         accessories / consumables / components index and view pages.
+         Included whenever the viewer can update any of the three item
+         types (one of those grants is what makes the button actually
+         appear in the widget). --}}
+    @if (Gate::allows('update', \App\Models\Consumable::class)
+         || Gate::allows('update', \App\Models\Accessory::class)
+         || Gate::allows('update', \App\Models\Component::class))
+        <x-modals.adjust-quantity/>
+    @endif
+
+</x-container>
+
+@stop
+
+@section('moar_scripts')
+@include ('partials.bootstrap-table', ['simple_view' => true, 'nopages' => true])
+@stop
+
+@push('js')
+
+
+        <script src="{{ url(mix('js/dist/Chart.min.js')) }}"></script>
+<script nonce="{{ csrf_token() }}">
+    // Theme-aware default text color for every Chart.js instance on
+    // this page. Without this the shipped Chart.js default (#666)
+    // reads as illegible on the dark-theme box background. Same
+    // isDark() + defaultFontColor pattern the reports page uses.
+    function isDark() {
+        return document.documentElement.getAttribute('data-theme') === 'dark';
+    }
+    Chart.defaults.global.defaultFontColor = isDark() ? '#cccccc' : '#666666';
+
+    // ---------------------------
+    // - ASSET STATUS CHART -
+    // ---------------------------
+      var pieChartCanvas = $("#statusPieChart").get(0).getContext("2d");
+      var pieChart = new Chart(pieChartCanvas);
+      var ctx = document.getElementById("statusPieChart");
+      var pieOptions = {
+              // `responsive` + `maintainAspectRatio` are top-level
+              // chart options in Chart.js, not legend options. Before
+              // this fix they were nested under `legend`, which
+              // Chart.js silently ignored, so the pie stayed at its
+              // canvas height="260" attribute and didn't fill its
+              // container. Setting maintainAspectRatio: false lets the
+              // pie fill both dimensions of the .chart-responsive
+              // wrapper the dashboard puts it in.
+              responsive: true,
+              maintainAspectRatio: false,
+              legend: {
+                  position: 'top',
+              },
+              tooltips: {
+                callbacks: {
+                    label: function(tooltipItem, data) {
+                        counts = data.datasets[0].data;
+                        total = 0;
+                        for(var i in counts) {
+                            total += counts[i];
+                        }
+                        prefix = data.labels[tooltipItem.index] || '';
+                        return prefix+" "+Math.round(counts[tooltipItem.index]/total*100)+"%";
+                    }
+                }
+              }
+          };
+
+      $.ajax({
+          type: 'GET',
+          url: '{{ (\App\Models\Setting::getSettings()->dash_chart_type == 'name') ? route('api.statuslabels.assets.byname') : route('api.statuslabels.assets.bytype') }}',
+          headers: {
+              "X-Requested-With": 'XMLHttpRequest',
+              "X-CSRF-TOKEN": $('meta[name="csrf-token"]').attr('content')
+          },
+          dataType: 'json',
+          success: function (data) {
+              var myPieChart = new Chart(ctx,{
+                  type   : 'pie',
+                  data   : data,
+                  options: pieOptions
+              });
+          },
+          error: function (data) {
+              // window.location.reload(true);
+          },
+      });
+        var last = document.getElementById('statusPieChart').clientWidth;
+        addEventListener('resize', function() {
+        var current = document.getElementById('statusPieChart').clientWidth;
+        if (current != last) location.reload();
+        last = current;
+    });
+</script>
+@endpush

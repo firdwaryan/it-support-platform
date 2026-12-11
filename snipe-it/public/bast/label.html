@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stiker Label Barcode / QR Aset Fisik ITAM</title>
+    <style>
+        /* Standar Label Barcode Printer Thermal Roll (50mm x 25mm atau 60mm x 30mm) */
+        @page {
+            size: 60mm 30mm;
+            margin: 0;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: #f1f5f9;
+            font-family: 'Segoe UI', Arial, sans-serif;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            padding: 20px;
+        }
+
+        .label-sticker {
+            width: 58mm;
+            height: 28mm;
+            box-sizing: border-box;
+            background: #ffffff;
+            border: 1px solid #1e293b;
+            border-radius: 4px;
+            padding: 2mm 3mm;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            page-break-inside: avoid;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+
+        .label-header {
+            font-size: 6pt;
+            font-weight: 800;
+            color: #1e3a8a;
+            letter-spacing: 0.3px;
+            text-transform: uppercase;
+            border-bottom: 0.8px solid #cbd5e1;
+            padding-bottom: 1mm;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .label-body {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-grow: 1;
+            margin-top: 1mm;
+        }
+
+        .label-info {
+            flex-grow: 1;
+            padding-right: 2mm;
+        }
+
+        .asset-code {
+            font-size: 10pt;
+            font-weight: 900;
+            color: #0f172a;
+            line-height: 1.1;
+        }
+
+        .asset-meta {
+            font-size: 5.5pt;
+            color: #475569;
+            margin-top: 1.5px;
+            line-height: 1.2;
+        }
+
+        .asset-sn {
+            font-weight: 700;
+            color: #1e293b;
+        }
+
+        .qr-box {
+            width: 18mm;
+            height: 18mm;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .qr-box svg {
+            width: 100%;
+            height: 100%;
+        }
+
+        .label-footer {
+            font-size: 4.8pt;
+            font-weight: 700;
+            color: #b91c1c;
+            text-align: center;
+            letter-spacing: 0.2px;
+            border-top: 0.5px dashed #cbd5e1;
+            padding-top: 0.8mm;
+        }
+
+        @media print {
+            body {
+                background: none;
+                padding: 0;
+                gap: 0;
+            }
+            .label-sticker {
+                box-shadow: none;
+                border: 0.5px solid #000;
+                margin: 1mm auto;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Label 1: Laptop -->
+    <div class="label-sticker">
+        <div class="label-header">
+            <span>PT. BALI MAYA PERMAI</span>
+            <span>IT DEPT</span>
+        </div>
+        <div class="label-body">
+            <div class="label-info">
+                <div class="asset-code">LPT-2026-0001</div>
+                <div class="asset-meta">SN: <span class="asset-sn">PF4X9901</span></div>
+                <div class="asset-meta">Lenovo ThinkPad T14 Gen 4</div>
+                <div class="asset-meta">Cat: Laptop | Branch: JKT-HQ</div>
+            </div>
+            <div class="qr-box">
+                <svg viewBox="0 0 70 70">
+                    <rect width="70" height="70" fill="#fff"/>
+                    <rect x="5" y="5" width="20" height="20" fill="#000"/>
+                    <rect x="8" y="8" width="14" height="14" fill="#fff"/>
+                    <rect x="11" y="11" width="8" height="8" fill="#000"/>
+                    <rect x="45" y="5" width="20" height="20" fill="#000"/>
+                    <rect x="48" y="8" width="14" height="14" fill="#fff"/>
+                    <rect x="51" y="11" width="8" height="8" fill="#000"/>
+                    <rect x="5" y="45" width="20" height="20" fill="#000"/>
+                    <rect x="8" y="48" width="14" height="14" fill="#fff"/>
+                    <rect x="11" y="51" width="8" height="8" fill="#000"/>
+                    <rect x="30" y="8" width="8" height="8" fill="#000"/>
+                    <rect x="34" y="30" width="10" height="10" fill="#000"/>
+                    <rect x="48" y="38" width="10" height="10" fill="#000"/>
+                </svg>
+            </div>
+        </div>
+        <div class="label-footer">DO NOT REMOVE OR TAMPER - SCAN TO AUDIT</div>
+    </div>
+
+    <!-- Label 2: Network Switch -->
+    <div class="label-sticker">
+        <div class="label-header">
+            <span>PT. BALI MAYA PERMAI</span>
+            <span>NOC INFRA</span>
+        </div>
+        <div class="label-body">
+            <div class="label-info">
+                <div class="asset-code">SWT-2026-0001</div>
+                <div class="asset-meta">SN: <span class="asset-sn">FOC2134X09</span></div>
+                <div class="asset-meta">Cisco Catalyst 2960-X 24TS</div>
+                <div class="asset-meta">IP: 192.168.1.2 | Rack 02 Cyber 2</div>
+            </div>
+            <div class="qr-box">
+                <svg viewBox="0 0 70 70">
+                    <rect width="70" height="70" fill="#fff"/>
+                    <rect x="5" y="5" width="20" height="20" fill="#000"/>
+                    <rect x="8" y="8" width="14" height="14" fill="#fff"/>
+                    <rect x="11" y="11" width="8" height="8" fill="#000"/>
+                    <rect x="45" y="5" width="20" height="20" fill="#000"/>
+                    <rect x="48" y="8" width="14" height="14" fill="#fff"/>
+                    <rect x="51" y="11" width="8" height="8" fill="#000"/>
+                    <rect x="5" y="45" width="20" height="20" fill="#000"/>
+                    <rect x="8" y="48" width="14" height="14" fill="#fff"/>
+                    <rect x="11" y="51" width="8" height="8" fill="#000"/>
+                    <rect x="32" y="18" width="6" height="6" fill="#000"/>
+                    <rect x="30" y="42" width="10" height="10" fill="#000"/>
+                    <rect x="52" y="36" width="8" height="8" fill="#000"/>
+                </svg>
+            </div>
+        </div>
+        <div class="label-footer">DO NOT REMOVE OR TAMPER - SCAN TO AUDIT</div>
+    </div>
+
+</body>
+</html>

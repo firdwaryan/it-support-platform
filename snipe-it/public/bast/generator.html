@@ -1,0 +1,1180 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Generator Kode &amp; Label Aset — ITAM</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --bg-page: #f8fafc;
+            --bg-card: #ffffff;
+            --bg-subtle: #f1f5f9;
+            --border: #e2e8f0;
+            --border-strong: #cbd5e1;
+            --text-primary: #0f172a;
+            --text-secondary: #475569;
+            --text-muted: #64748b;
+            --accent: #2563eb;
+            --accent-hover: #1d4ed8;
+            --success: #15803d;
+            --success-soft: #f0fdf4;
+            --radius: 10px;
+            --radius-sm: 7px;
+            --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;
+            --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: var(--font-sans);
+            background-color: var(--bg-page);
+            color: var(--text-primary);
+            min-height: 100vh;
+            line-height: 1.5;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* Top Navigation Bar (selaras dengan ITAM) */
+        .topbar {
+            background: #1e293b;
+            color: #ffffff;
+            height: 52px;
+            padding: 0 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid #0f172a;
+        }
+
+        .topbar-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .brand {
+            font-size: 16px;
+            font-weight: 700;
+            letter-spacing: 0.04em;
+            color: #ffffff;
+            text-decoration: none;
+        }
+
+        .topbar-divider {
+            width: 1px;
+            height: 18px;
+            background: rgba(255, 255, 255, 0.18);
+        }
+
+        .topbar-subtitle {
+            font-size: 13px;
+            color: #cbd5e1;
+            font-weight: 500;
+        }
+
+        .btn-back {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 12.5px;
+            font-weight: 500;
+            color: #e2e8f0;
+            text-decoration: none;
+            padding: 6px 12px;
+            border-radius: 6px;
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            transition: background 0.15s ease, color 0.15s ease;
+        }
+
+        .btn-back:hover {
+            background: rgba(255, 255, 255, 0.16);
+            color: #ffffff;
+        }
+
+        /* Main Container */
+        .page-container {
+            max-width: 1060px;
+            margin: 0 auto;
+            padding: 28px 24px 40px;
+        }
+
+        .page-header {
+            margin-bottom: 20px;
+        }
+
+        .page-title {
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--text-primary);
+            letter-spacing: -0.015em;
+        }
+
+        .page-desc {
+            font-size: 13.5px;
+            color: var(--text-muted);
+            margin-top: 3px;
+        }
+
+        /* Balanced Equal-Height 2-Column Workspace */
+        .workspace-grid {
+            display: grid;
+            grid-template-columns: minmax(0, 1.15fr) minmax(360px, 1fr);
+            gap: 20px;
+            align-items: stretch;
+        }
+
+        /* Cards */
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .card-header {
+            height: 52px;
+            padding: 0 22px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex-shrink: 0;
+        }
+
+        .card-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .card-hint {
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        .card-body {
+            padding: 22px;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Left Card: Form Layout */
+        .form-body {
+            justify-content: space-between;
+            gap: 22px;
+        }
+
+        .form-stack {
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+        }
+
+        .form-row-2 {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 14px;
+        }
+
+        .form-row-3 {
+            display: grid;
+            grid-template-columns: 1.3fr 0.8fr 1fr;
+            gap: 14px;
+        }
+
+        .field-label {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 12.5px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            margin-bottom: 6px;
+        }
+
+        .field-optional {
+            font-size: 11.5px;
+            font-weight: 400;
+            color: var(--text-muted);
+        }
+
+        .form-control,
+        .form-select {
+            width: 100%;
+            height: 40px;
+            padding: 0 12px;
+            font-size: 13.5px;
+            font-family: inherit;
+            color: var(--text-primary);
+            background-color: #ffffff;
+            border: 1px solid var(--border-strong);
+            border-radius: var(--radius-sm);
+            outline: none;
+            transition: border-color 0.15s ease, box-shadow 0.15s ease;
+        }
+
+        .form-select {
+            padding-right: 32px;
+            cursor: pointer;
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 11px center;
+        }
+
+        .form-control:hover,
+        .form-select:hover {
+            border-color: #94a3b8;
+        }
+
+        .form-control:focus,
+        .form-select:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+        }
+
+        .form-control::placeholder {
+            color: #94a3b8;
+        }
+
+        /* Sequence Stepper */
+        .stepper {
+            display: flex;
+            align-items: stretch;
+            height: 40px;
+            border: 1px solid var(--border-strong);
+            border-radius: var(--radius-sm);
+            overflow: hidden;
+            background: #ffffff;
+            transition: border-color 0.15s ease, box-shadow 0.15s ease;
+        }
+
+        .stepper:focus-within {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+        }
+
+        .stepper-btn {
+            width: 34px;
+            border: none;
+            background: var(--bg-subtle);
+            color: var(--text-secondary);
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.12s ease, color 0.12s ease;
+            flex-shrink: 0;
+        }
+
+        .stepper-btn:hover {
+            background: #e2e8f0;
+            color: var(--text-primary);
+        }
+
+        .stepper-input {
+            width: 100%;
+            min-width: 0;
+            border: none;
+            outline: none;
+            text-align: center;
+            font-size: 13.5px;
+            font-weight: 600;
+            font-family: var(--font-mono);
+            color: var(--text-primary);
+            -moz-appearance: textfield;
+        }
+
+        .stepper-input::-webkit-outer-spin-button,
+        .stepper-input::-webkit-inner-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+
+        /* Subtle Format Footer Inside Form Card */
+        .format-footer {
+            padding-top: 14px;
+            border-top: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 8px;
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        .format-pattern {
+            font-family: var(--font-mono);
+            font-size: 11.5px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            background: var(--bg-subtle);
+            padding: 3px 8px;
+            border-radius: 5px;
+        }
+
+        /* Right Card: Unified Output & Thermal Sticker */
+        .output-body {
+            gap: 16px;
+        }
+
+        .code-result-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            background: var(--bg-page);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 12px 14px;
+        }
+
+        .code-result-info {
+            min-width: 0;
+        }
+
+        .code-value {
+            font-family: var(--font-mono);
+            font-size: 18px;
+            font-weight: 700;
+            letter-spacing: 0.03em;
+            color: var(--text-primary);
+            user-select: all;
+            line-height: 1.25;
+            word-break: break-all;
+        }
+
+        .code-meaning {
+            font-size: 11.5px;
+            color: var(--text-muted);
+            margin-top: 2px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        /* Buttons */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+            height: 38px;
+            padding: 0 15px;
+            font-size: 13px;
+            font-weight: 600;
+            font-family: inherit;
+            border-radius: var(--radius-sm);
+            border: 1px solid transparent;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            white-space: nowrap;
+        }
+
+        .btn-sm {
+            height: 32px;
+            padding: 0 11px;
+            font-size: 12px;
+            gap: 5px;
+        }
+
+        .btn-primary {
+            background: var(--accent);
+            color: #ffffff;
+        }
+
+        .btn-primary:hover {
+            background: var(--accent-hover);
+        }
+
+        .btn-default {
+            background: #ffffff;
+            color: var(--text-primary);
+            border-color: var(--border-strong);
+        }
+
+        .btn-default:hover {
+            background: var(--bg-page);
+            border-color: #94a3b8;
+        }
+
+        .btn-copied {
+            background: var(--success-soft) !important;
+            color: var(--success) !important;
+            border-color: #bbf7d0 !important;
+        }
+
+        /* Thermal Sticker Preview Stage (stretches cleanly to equalize card heights) */
+        .sticker-stage {
+            flex: 1;
+            min-height: 184px;
+            background-color: var(--bg-subtle);
+            background-image: radial-gradient(#cbd5e1 0.8px, transparent 0.8px);
+            background-size: 12px 12px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 18px 14px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* Actual 60x30mm Thermal Sticker (2:1 proportion) */
+        #printable-area {
+            width: 288px;
+            height: 144px;
+            background: #ffffff;
+            border: 1px solid #334155;
+            border-radius: 4px;
+            padding: 9px 11px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
+            color: #000000;
+            font-family: Arial, Helvetica, sans-serif;
+            text-align: left;
+            overflow: hidden;
+        }
+
+        .sticker-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 6px;
+            padding-bottom: 4px;
+            border-bottom: 1.5px solid #000000;
+        }
+
+        .sticker-company {
+            font-size: 8.5px;
+            font-weight: 800;
+            letter-spacing: 0.03em;
+            color: #000000;
+            white-space: nowrap;
+        }
+
+        .sticker-dept {
+            font-size: 7.5px;
+            font-weight: 700;
+            text-transform: uppercase;
+            color: #000000;
+            border: 1px solid #000000;
+            border-radius: 2px;
+            padding: 1px 4px;
+            max-width: 112px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            line-height: 1.2;
+        }
+
+        .sticker-middle {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            flex: 1;
+            min-height: 0;
+            padding: 3px 0;
+        }
+
+        .sticker-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .sticker-code {
+            font-family: var(--font-mono);
+            font-size: 13px;
+            font-weight: 800;
+            color: #000000;
+            line-height: 1.15;
+            letter-spacing: 0.01em;
+            word-break: break-all;
+        }
+
+        .sticker-holder {
+            font-size: 9px;
+            font-weight: 700;
+            color: #111827;
+            margin-top: 3px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .sticker-meta {
+            font-size: 8px;
+            color: #334155;
+            margin-top: 2px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .sticker-qr {
+            flex-shrink: 0;
+            width: 68px;
+            height: 68px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #ffffff;
+        }
+
+        .sticker-qr img,
+        .sticker-qr canvas {
+            width: 68px !important;
+            height: 68px !important;
+        }
+
+        .sticker-bottom {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding-top: 3px;
+            border-top: 1px dashed #64748b;
+            font-size: 7px;
+            font-weight: 700;
+            letter-spacing: 0.06em;
+            color: #000000;
+            text-transform: uppercase;
+        }
+
+        .sticker-actions {
+            display: grid;
+            grid-template-columns: 1fr auto;
+            gap: 8px;
+        }
+
+        /* Responsive */
+        @media (max-width: 860px) {
+            .workspace-grid {
+                grid-template-columns: 1fr;
+            }
+            .form-row-2,
+            .form-row-3 {
+                grid-template-columns: 1fr;
+            }
+            .topbar {
+                padding: 0 16px;
+            }
+            .page-container {
+                padding: 20px 16px 32px;
+            }
+        }
+
+        /* Thermal Label Print Styling (60 x 30 mm) */
+        @page {
+            size: 60mm 30mm;
+            margin: 0;
+        }
+
+        @media print {
+            html,
+            body {
+                width: 60mm !important;
+                height: 30mm !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                overflow: hidden !important;
+                background: #ffffff !important;
+                min-height: 0 !important;
+            }
+
+            .page-container,
+            .workspace-grid,
+            .print-card,
+            .print-card-body,
+            .sticker-stage {
+                display: block !important;
+                width: 60mm !important;
+                height: 30mm !important;
+                min-height: 0 !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                border: none !important;
+                box-shadow: none !important;
+                background: #ffffff !important;
+                max-width: none !important;
+                overflow: hidden !important;
+            }
+
+            #printable-area {
+                width: 60mm !important;
+                height: 30mm !important;
+                border: none !important;
+                border-radius: 0 !important;
+                box-shadow: none !important;
+                padding: 1.8mm 2.4mm !important;
+                margin: 0 !important;
+                display: flex !important;
+                flex-direction: column !important;
+                justify-content: space-between !important;
+            }
+
+            .sticker-top {
+                padding-bottom: 0.8mm !important;
+                border-bottom-width: 0.35mm !important;
+            }
+
+            .sticker-company {
+                font-size: 6.5pt !important;
+            }
+
+            .sticker-dept {
+                font-size: 5.5pt !important;
+                padding: 0.2mm 1mm !important;
+                max-width: 24mm !important;
+            }
+
+            .sticker-middle {
+                gap: 2mm !important;
+                padding: 0.6mm 0 !important;
+            }
+
+            .sticker-code {
+                font-size: 9.2pt !important;
+            }
+
+            .sticker-holder {
+                font-size: 6.8pt !important;
+                margin-top: 0.6mm !important;
+            }
+
+            .sticker-meta {
+                font-size: 6pt !important;
+                margin-top: 0.4mm !important;
+            }
+
+            .sticker-qr,
+            .sticker-qr img,
+            .sticker-qr canvas {
+                width: 16mm !important;
+                height: 16mm !important;
+            }
+
+            .sticker-bottom {
+                padding-top: 0.6mm !important;
+                font-size: 5.2pt !important;
+            }
+
+            .no-print,
+            .card.no-print,
+            .card-header.no-print,
+            .code-result-bar.no-print,
+            .sticker-actions.no-print {
+                display: none !important;
+            }
+        }
+
+        body.is-embedded {
+            background-color: #ffffff;
+        }
+        body.is-embedded .topbar,
+        body.is-embedded .page-header {
+            display: none !important;
+        }
+        body.is-embedded .page-container {
+            padding: 16px;
+            max-width: 100%;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Top Navigation -->
+    <header class="topbar no-print">
+        <div class="topbar-left">
+            <a href="/" class="brand">ITAM</a>
+            <span class="topbar-divider"></span>
+            <span class="topbar-subtitle">Generator Kode &amp; Label Aset</span>
+        </div>
+        <div style="display: flex; align-items: center; gap: 16px;">
+            <a href="http://toolkit.test" style="font-size: 12.5px; color: #94a3b8; text-decoration: none;" onmouseover="this.style.color='#ffffff'" onmouseout="this.style.color='#94a3b8'">
+                IT Support Toolkit &#8599;
+            </a>
+            <a href="/" class="btn-back">
+                <i class="fa-solid fa-arrow-left"></i>
+                <span>Kembali ke ITAM</span>
+            </a>
+        </div>
+    </header>
+
+    <main class="page-container">
+        <div class="page-header no-print">
+            <h1 class="page-title">Generator Kode &amp; Label Aset</h1>
+            <p class="page-desc">Susun kode unik perangkat IT dan cetak label stiker QR thermal ukuran 60 &times; 30 mm.</p>
+        </div>
+
+        <div class="workspace-grid">
+            <!-- Left: Clean Input Configuration -->
+            <section class="card no-print">
+                <div class="card-header">
+                    <h2 class="card-title">Konfigurasi Aset</h2>
+                    <span id="company_hint" class="card-hint">PT. Bali Maya Permai</span>
+                </div>
+                <div class="card-body form-body">
+                    <div class="form-stack">
+
+                        <!-- Row 1: Jenis Perangkat & Departemen -->
+                        <div class="form-row-2">
+                            <div>
+                                <label class="field-label" for="item_type">Jenis Perangkat</label>
+                                <select id="item_type" class="form-select" onchange="generateCode()">
+                                    <option value="PC" data-name="PC Desktop">PC Desktop (PC)</option>
+                                    <option value="LPT" data-name="Laptop">Laptop (LPT)</option>
+                                    <option value="MPC" data-name="Mini PC">Mini PC (MPC)</option>
+                                    <option value="MON" data-name="Monitor">Monitor (MON)</option>
+                                    <option value="PRN" data-name="Printer">Printer (PRN)</option>
+                                    <option value="SCN" data-name="Scanner">Scanner (SCN)</option>
+                                    <option value="IPP" data-name="IP Phone">IP Phone (IPP)</option>
+                                    <option value="CTV" data-name="CCTV">CCTV (CTV)</option>
+                                    <option value="SRV" data-name="Server">Server (SRV)</option>
+                                    <option value="NAS" data-name="NAS / Storage">NAS / Storage (NAS)</option>
+                                    <option value="RTR" data-name="Router">Router (RTR)</option>
+                                    <option value="SWT" data-name="Switch">Switch (SWT)</option>
+                                    <option value="AP" data-name="Access Point">Access Point (AP)</option>
+                                    <option value="MDM" data-name="Modem">Modem (MDM)</option>
+                                    <option value="UPS" data-name="UPS">UPS (UPS)</option>
+                                    <option value="PRH" data-name="Peripheral">Peripheral / Aksesoris (PRH)</option>
+                                    <option value="CSM" data-name="Consumable">Consumable (CSM)</option>
+                                </select>
+                            </div>
+
+                            <div>
+                                <label class="field-label" for="division">Departemen</label>
+                                <select id="division" class="form-select" onchange="generateCode()">
+                                    <option value="ACC" data-name="Accounting" data-short="ACCOUNTING">Accounting (ACC)</option>
+                                    <option value="ANL" data-name="Analyst" data-short="ANALYST">Analyst (ANL)</option>
+                                    <option value="COL" data-name="Collector" data-short="COLLECTOR">Collector (COL)</option>
+                                    <option value="CC" data-name="Cost Control" data-short="COST CONTROL">Cost Control (CC)</option>
+                                    <option value="DIR" data-name="Direktur" data-short="DIREKTUR">Direktur (DIR)</option>
+                                    <option value="EXIM" data-name="Export &amp; Import" data-short="EXIM">Export &amp; Import (EXIM)</option>
+                                    <option value="FIN" data-name="Finance" data-short="FINANCE">Finance (FIN)</option>
+                                    <option value="FS" data-name="Food Service" data-short="FOOD SERVICE">Food Service (FS)</option>
+                                    <option value="GA" data-name="General Affairs" data-short="GA">General Affairs (GA)</option>
+                                    <option value="GDG" data-name="Gudang / Warehouse" data-short="GUDANG">Gudang / Warehouse (GDG)</option>
+                                    <option value="HR" data-name="Human Resources" data-short="HR">Human Resources (HR)</option>
+                                    <option value="IT" data-name="Information Technology" data-short="IT" selected>Information Technology (IT)</option>
+                                    <option value="MKT" data-name="Marketing" data-short="MARKETING">Marketing (MKT)</option>
+                                    <option value="NPD" data-name="New Product Development" data-short="NPD">New Product Development (NPD)</option>
+                                    <option value="PUR" data-name="Purchasing" data-short="PURCHASING">Purchasing (PUR)</option>
+                                    <option value="SLS" data-name="Sales" data-short="SALES">Sales (SLS)</option>
+                                    <option value="SEK" data-name="Sekretaris" data-short="SEKRETARIS">Sekretaris (SEK)</option>
+                                    <option value="TAX" data-name="Tax" data-short="TAX">Tax (TAX)</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Row 2: Lokasi, Tahun, Nomor Urut -->
+                        <div class="form-row-3">
+                            <div>
+                                <label class="field-label" for="location">Lokasi / Lantai</label>
+                                <select id="location" class="form-select" onchange="generateCode()">
+                                    <optgroup label="Lantai Kantor">
+                                        <option value="L1" data-name="Lantai 1">Lantai 1 (L1)</option>
+                                        <option value="L2" data-name="Lantai 2">Lantai 2 (L2)</option>
+                                        <option value="L3" data-name="Lantai 3">Lantai 3 (L3)</option>
+                                        <option value="L4" data-name="Lantai 4">Lantai 4 (L4)</option>
+                                    </optgroup>
+                                    <optgroup label="Gudang &amp; Warehouse">
+                                        <option value="GDG1" data-name="Gudang Lantai 1">Gudang Lantai 1 (GDG1)</option>
+                                        <option value="GDG2" data-name="Gudang Lantai 2">Gudang Lantai 2 (GDG2)</option>
+                                        <option value="GDG3" data-name="Gudang Lantai 3">Gudang Lantai 3 (GDG3)</option>
+                                        <option value="WH" data-name="Warehouse">Warehouse (WH)</option>
+                                        <option value="GIT" data-name="Gudang IT">Gudang IT (GIT)</option>
+                                    </optgroup>
+                                    <optgroup label="Area Infrastruktur">
+                                        <option value="SRV" data-name="Ruang Server">Ruang Server (SRV)</option>
+                                        <option value="POS" data-name="Pos / Area Luar">Pos / Area Luar (POS)</option>
+                                    </optgroup>
+                                </select>
+                            </div>
+
+                            <div>
+                                <label class="field-label" for="year">Tahun</label>
+                                <input type="number" id="year" min="2000" max="2099" class="form-control" oninput="generateCode()">
+                            </div>
+
+                            <div>
+                                <label class="field-label" for="sequence">Nomor Urut</label>
+                                <div class="stepper">
+                                    <button type="button" class="stepper-btn" onclick="stepSequence(-1)" title="Kurangi urutan">&minus;</button>
+                                    <input type="number" id="sequence" value="1" min="1" max="9999" class="stepper-input" oninput="generateCode()">
+                                    <button type="button" class="stepper-btn" onclick="stepSequence(1)" title="Tambah urutan">+</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Row 3: Nama Perangkat / Pemegang -->
+                        <div>
+                            <label class="field-label" for="model_name">
+                                <span>Nama Perangkat / Pemegang</span>
+                                <span class="field-optional">Opsional &bull; tampil di stiker</span>
+                            </label>
+                            <input type="text" id="model_name" class="form-control" placeholder="Contoh: BMP-DESIGN01 - Nisa" oninput="generateCode()">
+                        </div>
+
+                    </div>
+
+                    <!-- Subtle Pattern Reference -->
+                    <div class="format-footer">
+                        <span>Standar pola kode</span>
+                        <span class="format-pattern">JENIS-DEPT-LOKASI-TAHUN-URUTAN</span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Right: Unified Output & Thermal Sticker Card -->
+            <section class="card print-card">
+                <div class="card-header no-print">
+                    <h2 class="card-title">Hasil &amp; Label Stiker</h2>
+                    <span class="card-hint">Thermal 60 &times; 30 mm</span>
+                </div>
+                <div class="card-body output-body print-card-body">
+
+                    <!-- Compact Code Result + Copy -->
+                    <div class="code-result-bar no-print">
+                        <div class="code-result-info">
+                            <div id="result_code" class="code-value">PC-IT-L1-26-0001</div>
+                            <div id="code_meaning" class="code-meaning">PC Desktop &bull; Information Technology &bull; Lantai 1 &bull; 2026</div>
+                        </div>
+                        <button type="button" id="btn_copy" class="btn btn-default btn-sm" onclick="copyCode()">
+                            <i class="fa-regular fa-copy"></i>
+                            <span id="copy_label">Salin</span>
+                        </button>
+                    </div>
+
+                    <!-- Thermal Sticker Preview -->
+                    <div class="sticker-stage">
+                        <div id="printable-area">
+                            <div class="sticker-top">
+                                <span id="sticker_company" class="sticker-company">PT BALI MAYA PERMAI</span>
+                                <span id="label_dept_badge" class="sticker-dept">IT</span>
+                            </div>
+
+                            <div class="sticker-middle">
+                                <div class="sticker-info">
+                                    <div id="label_asset_code" class="sticker-code">PC-IT-L1-26-0001</div>
+                                    <div id="label_model" class="sticker-holder" style="display: none;"></div>
+                                    <div id="label_meta" class="sticker-meta">PC Desktop &bull; Lantai 1</div>
+                                </div>
+                                <div id="qrcode" class="sticker-qr"></div>
+                            </div>
+
+                            <div class="sticker-bottom">
+                                <span>ASET IT</span>
+                                <span>PINDAI QR</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Primary Action Bar -->
+                    <div class="sticker-actions no-print">
+                        <button type="button" class="btn btn-primary" onclick="window.print()">
+                            <i class="fa-solid fa-print"></i>
+                            <span>Cetak Stiker</span>
+                        </button>
+                        <button type="button" class="btn btn-default" onclick="stepSequence(1)" title="Lanjut ke nomor urut berikutnya">
+                            <span>Urutan +1</span>
+                        </button>
+                    </div>
+
+                    <!-- QR Target URL Preview -->
+                    <div class="no-print" style="margin-top: 10px; font-size: 12px; color: var(--text-muted); text-align: center; word-break: break-all;">
+                        Link QR: <a id="qr_link_anchor" href="#" target="_blank" rel="noopener noreferrer" style="color: var(--text-secondary); text-decoration: underline;">-</a>
+                    </div>
+
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <script>
+        if (new URLSearchParams(window.location.search).get('embed') === '1') {
+            document.body.classList.add('is-embedded');
+        }
+        let copyTimeout = null;
+        let lockedAssetTag = null;
+
+        function generateCode(fromUserInput = false) {
+            if (fromUserInput) {
+                lockedAssetTag = null;
+            }
+            const itemSelect = document.getElementById('item_type');
+            const divSelect = document.getElementById('division');
+            const locSelect = document.getElementById('location');
+
+            const itemType = itemSelect.value;
+            const itemTypeName = itemSelect.selectedOptions[0].getAttribute('data-name');
+
+            const divCode = divSelect.value;
+            const divName = divSelect.selectedOptions[0].getAttribute('data-name');
+            const divShort = divSelect.selectedOptions[0].getAttribute('data-short');
+
+            const loc = locSelect.value;
+            const locName = locSelect.selectedOptions[0].getAttribute('data-name');
+
+            const currentYear = String(new Date().getFullYear());
+            const rawYear = (document.getElementById('year').value || currentYear).trim();
+            const shortYear = rawYear.slice(-2).padStart(2, '0');
+
+            let seq = parseInt(document.getElementById('sequence').value, 10);
+            if (isNaN(seq) || seq < 1) seq = 1;
+            const paddedSeq = String(seq).padStart(4, '0');
+
+            const modelName = document.getElementById('model_name').value.trim();
+
+            const finalCode = lockedAssetTag || `${itemType}-${divCode}-${loc}-${shortYear}-${paddedSeq}`;
+
+            // Update Code Result Bar
+            document.getElementById('result_code').textContent = finalCode;
+            document.getElementById('code_meaning').textContent = `${itemTypeName} • ${divName} • ${locName} • ${rawYear}`;
+
+            // Update Thermal Sticker Preview
+            document.getElementById('label_asset_code').textContent = finalCode;
+            document.getElementById('label_dept_badge').textContent = divShort;
+            document.getElementById('label_meta').textContent = `${itemTypeName} • ${locName}`;
+
+            const labelModelEl = document.getElementById('label_model');
+            if (modelName) {
+                labelModelEl.textContent = modelName;
+                labelModelEl.style.display = 'block';
+            } else {
+                labelModelEl.textContent = '';
+                labelModelEl.style.display = 'none';
+            }
+
+            // Generate Crisp Monochrome QR Code pointing directly to Snipe-IT asset page
+            const qrUrl = window.location.origin + '/hardware/bytag/' + encodeURIComponent(finalCode);
+            const qrLinkEl = document.getElementById('qr_link_anchor');
+            if (qrLinkEl) {
+                qrLinkEl.href = qrUrl;
+                qrLinkEl.textContent = qrUrl;
+            }
+
+            const qrContainer = document.getElementById('qrcode');
+            qrContainer.innerHTML = '';
+            new QRCode(qrContainer, {
+                text: qrUrl,
+                width: 68,
+                height: 68,
+                colorDark: '#000000',
+                colorLight: '#ffffff',
+                correctLevel: QRCode.CorrectLevel.L
+            });
+        }
+
+        function stepSequence(delta) {
+            lockedAssetTag = null;
+            const seqInput = document.getElementById('sequence');
+            let current = parseInt(seqInput.value, 10);
+            if (isNaN(current) || current < 1) current = 1;
+            const next = Math.max(1, Math.min(9999, current + delta));
+            seqInput.value = next;
+            generateCode();
+        }
+
+        function copyCode() {
+            const code = document.getElementById('result_code').textContent;
+            const btn = document.getElementById('btn_copy');
+            const label = document.getElementById('copy_label');
+            const icon = btn.querySelector('i');
+
+            const showFeedback = () => {
+                btn.classList.add('btn-copied');
+                icon.className = 'fa-solid fa-check';
+                label.textContent = 'Tersalin';
+                clearTimeout(copyTimeout);
+                copyTimeout = setTimeout(() => {
+                    btn.classList.remove('btn-copied');
+                    icon.className = 'fa-regular fa-copy';
+                    label.textContent = 'Salin';
+                }, 1800);
+            };
+
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(code).then(showFeedback).catch(() => fallbackCopy(code, showFeedback));
+            } else {
+                fallbackCopy(code, showFeedback);
+            }
+        }
+
+        function fallbackCopy(text, onDone) {
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            document.body.removeChild(ta);
+            onDone();
+        }
+
+        async function syncMasterDataFromItam() {
+            try {
+                const res = await fetch('/itam/master-data', {
+                    credentials: 'same-origin',
+                    cache: 'no-store',
+                    headers: { 'Accept': 'application/json' }
+                });
+                if (!res.ok) return;
+                const data = await res.json();
+
+                // 1. Nama Perusahaan (Header Form & Header Stiker)
+                if (data.company_name) {
+                    const companyHint = document.getElementById('company_hint');
+                    const stickerCompany = document.getElementById('sticker_company');
+                    if (companyHint) companyHint.textContent = data.company_name;
+                    if (stickerCompany) {
+                        stickerCompany.textContent = data.company_name.replace(/\./g, '').toUpperCase();
+                    }
+                }
+
+                // 2. Jenis Perangkat (dari Master Data Kategori ITAM)
+                if (Array.isArray(data.categories) && data.categories.length > 0) {
+                    const itemSelect = document.getElementById('item_type');
+                    const prevVal = itemSelect.value;
+                    itemSelect.innerHTML = '';
+                    data.categories.forEach(cat => {
+                        const opt = document.createElement('option');
+                        opt.value = cat.code;
+                        opt.setAttribute('data-name', cat.name);
+                        const hasCode = /\([^)]+\)\s*$/.test(cat.name);
+                        opt.textContent = hasCode ? cat.name : `${cat.name} (${cat.code})`;
+                        itemSelect.appendChild(opt);
+                    });
+                    if ([...itemSelect.options].some(o => o.value === prevVal)) {
+                        itemSelect.value = prevVal;
+                    } else if ([...itemSelect.options].some(o => o.value === 'PC')) {
+                        itemSelect.value = 'PC';
+                    }
+                }
+
+                // 3. Departemen (dari Master Data Departemen ITAM)
+                if (Array.isArray(data.departments) && data.departments.length > 0) {
+                    const divSelect = document.getElementById('division');
+                    const prevVal = divSelect.value;
+                    divSelect.innerHTML = '';
+                    data.departments.forEach(dept => {
+                        const opt = document.createElement('option');
+                        opt.value = dept.code;
+                        opt.setAttribute('data-name', dept.name);
+                        opt.setAttribute('data-short', dept.short);
+                        const hasCode = /\([^)]+\)\s*$/.test(dept.name);
+                        opt.textContent = hasCode ? dept.name : `${dept.name} (${dept.code})`;
+                        divSelect.appendChild(opt);
+                    });
+                    if ([...divSelect.options].some(o => o.value === prevVal)) {
+                        divSelect.value = prevVal;
+                    } else if ([...divSelect.options].some(o => o.value === 'IT')) {
+                        divSelect.value = 'IT';
+                    }
+                }
+
+                // 4. Lokasi / Lantai (dari Master Data Lokasi ITAM)
+                if (Array.isArray(data.locations) && data.locations.length > 0) {
+                    const locSelect = document.getElementById('location');
+                    const prevVal = locSelect.value;
+                    locSelect.innerHTML = '';
+
+                    const groups = {};
+                    const groupOrder = ['Lantai Kantor', 'Gudang & Warehouse', 'Area & Ruangan Lainnya'];
+                    data.locations.forEach(loc => {
+                        const g = loc.group || 'Area & Ruangan Lainnya';
+                        if (!groups[g]) groups[g] = [];
+                        groups[g].push(loc);
+                    });
+
+                    groupOrder.forEach(groupName => {
+                        if (!groups[groupName] || groups[groupName].length === 0) return;
+                        const optgroup = document.createElement('optgroup');
+                        optgroup.label = groupName;
+                        groups[groupName].forEach(loc => {
+                            const opt = document.createElement('option');
+                            opt.value = loc.code;
+                            opt.setAttribute('data-name', loc.name);
+                            const hasCode = /\([^)]+\)\s*$/.test(loc.name);
+                            opt.textContent = hasCode ? loc.name : `${loc.name} (${loc.code})`;
+                            optgroup.appendChild(opt);
+                        });
+                        locSelect.appendChild(optgroup);
+                    });
+
+                    if ([...locSelect.options].some(o => o.value === prevVal)) {
+                        locSelect.value = prevVal;
+                    }
+                }
+
+                generateCode();
+            } catch (e) {
+                // Jika dibuka offline di luar server ITAM, tetap pakai fallback bawaan
+            }
+        }
+
+        function applyUrlPrefill() {
+            const params = new URLSearchParams(window.location.search);
+            if (!params.toString()) return;
+
+            const selectByName = (selectEl, targetName) => {
+                if (!selectEl || !targetName) return;
+                const needle = targetName.trim().toLowerCase();
+                for (const opt of selectEl.options) {
+                    const dataName = (opt.getAttribute('data-name') || '').toLowerCase();
+                    const text = (opt.textContent || '').toLowerCase();
+                    if (dataName === needle || text === needle || text.includes(needle) || needle.includes(dataName)) {
+                        selectEl.value = opt.value;
+                        return;
+                    }
+                }
+            };
+
+            selectByName(document.getElementById('item_type'), params.get('category'));
+            selectByName(document.getElementById('division'), params.get('department'));
+            selectByName(document.getElementById('location'), params.get('location'));
+
+            if (params.get('holder')) {
+                document.getElementById('model_name').value = params.get('holder');
+            }
+            if (params.get('asset_tag')) {
+                lockedAssetTag = params.get('asset_tag').trim();
+            }
+        }
+
+        function bindUnlockOnEdit() {
+            ['item_type', 'division', 'location', 'year', 'sequence'].forEach(id => {
+                const el = document.getElementById(id);
+                if (!el) return;
+                el.addEventListener('change', () => { lockedAssetTag = null; generateCode(); });
+                el.addEventListener('input', () => { lockedAssetTag = null; generateCode(); });
+            });
+        }
+
+        window.addEventListener('DOMContentLoaded', async () => {
+            document.getElementById('year').value = new Date().getFullYear();
+            bindUnlockOnEdit();
+            await syncMasterDataFromItam();
+            applyUrlPrefill();
+            generateCode();
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,1385 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Berita Acara Serah Terima Aset IT (BAST)</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @page {
+            size: A4 portrait;
+            margin: 0;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Arial, Helvetica, sans-serif;
+            color: #1e293b;
+            line-height: 1.4;
+            font-size: 10pt;
+            background: #f1f5f9;
+            margin: 0;
+            padding: 20px 0;
+        }
+
+        /* Toolbar Kontrol (Hanya di Layar) */
+        .bast-toolbar {
+            position: sticky;
+            top: 15px;
+            z-index: 1000;
+            max-width: 820px;
+            margin: 0 auto 15px auto;
+            background: #ffffff;
+            padding: 12px 18px;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 10px;
+            border: 1px solid #e2e8f0;
+        }
+
+        .toolbar-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .toolbar-right {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .date-picker-group {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 9pt;
+            font-weight: 600;
+            color: #334155;
+        }
+
+        .date-picker-group input[type="date"] {
+            border: 1px solid #cbd5e1;
+            padding: 5px 8px;
+            border-radius: 6px;
+            font-size: 9pt;
+            font-family: inherit;
+            color: #1e293b;
+            outline: none;
+            cursor: pointer;
+        }
+
+        .date-picker-group input[type="date"]:focus {
+            border-color: #2563eb;
+            box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.15);
+        }
+
+        .btn-refresh-no {
+            background: #f1f5f9;
+            border: 1px solid #cbd5e1;
+            color: #475569;
+            cursor: pointer;
+            font-size: 8.5pt;
+            margin-left: 6px;
+            padding: 2px 6px;
+            border-radius: 4px;
+            transition: all 0.15s ease;
+            vertical-align: middle;
+        }
+
+        .btn-refresh-no:hover {
+            color: #1e3a8a;
+            background-color: #e2e8f0;
+            border-color: #94a3b8;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 14px;
+            font-size: 9pt;
+            font-weight: 600;
+            border-radius: 6px;
+            cursor: pointer;
+            border: none;
+            transition: all 0.15s ease;
+            text-decoration: none;
+        }
+
+        .btn-primary {
+            background-color: #111827;
+            color: #ffffff;
+        }
+
+        .btn-primary:hover {
+            background-color: #374151;
+        }
+
+        .btn-icon-only {
+            padding: 7px 11px;
+            justify-content: center;
+        }
+
+        .btn-secondary {
+            background-color: #ffffff;
+            color: #1f2937;
+            border: 1px solid #d1d5db;
+        }
+
+        .btn-secondary:hover {
+            background-color: #f3f4f6;
+            color: #111827;
+        }
+
+        .btn-success {
+            background-color: #111827;
+            color: #ffffff;
+        }
+
+        .btn-success:hover {
+            background-color: #374151;
+        }
+
+        .autosave-hint {
+            font-size: 8.5pt;
+            color: #6b7280;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            white-space: nowrap;
+        }
+
+        /* Lembar Dokumen A4 Corporate */
+        .bast-container {
+            width: 100%;
+            max-width: 820px;
+            margin: 0 auto;
+            background: #ffffff;
+            padding: 46px 56px 50px 56px;
+            box-shadow: 0 4px 24px rgba(15, 23, 42, 0.08);
+            border: 1px solid #e5e7eb;
+            border-radius: 3px;
+            position: relative;
+            color: #111827;
+        }
+
+        /* Editable Field Styling (Halus & hanya terlihat di layar) */
+        [contenteditable="true"] {
+            outline: none;
+            border-bottom: 1px dashed #cbd5e1;
+            background-color: transparent;
+            padding: 1px 2px;
+            border-radius: 2px;
+            transition: background-color 0.15s ease, border-color 0.15s ease;
+        }
+
+        [contenteditable="true"]:hover {
+            background-color: #f8fafc;
+            border-bottom-color: #64748b;
+        }
+
+        [contenteditable="true"]:focus {
+            background-color: #f8fafc;
+            border-bottom: 1.5px solid #111827;
+            box-shadow: 0 0 0 2px rgba(17, 24, 39, 0.08);
+        }
+
+        .placeholder-text {
+            color: #64748b !important;
+            font-style: italic !important;
+            font-weight: 500 !important;
+        }
+
+        /* Combo Field (Dropdown + Ketik Bebas) */
+        .combo-field {
+            position: relative;
+            padding-right: 18px !important;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 4px center;
+            background-size: 10px 10px;
+            cursor: text;
+        }
+
+        span.combo-field {
+            display: inline-block;
+            min-width: 220px;
+        }
+
+        .combo-dropdown {
+            position: fixed;
+            z-index: 2000;
+            background: #ffffff;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            box-shadow: 0 10px 26px rgba(15, 23, 42, 0.14);
+            max-height: 230px;
+            overflow-y: auto;
+            min-width: 190px;
+            padding: 4px;
+            display: none;
+        }
+
+        .combo-dropdown.open {
+            display: block;
+        }
+
+        .combo-dropdown-header {
+            font-size: 7.5pt;
+            color: #64748b;
+            padding: 4px 8px 5px 8px;
+            border-bottom: 1px solid #f1f5f9;
+            margin-bottom: 3px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .combo-option {
+            padding: 6px 9px;
+            font-size: 9pt;
+            color: #1e293b;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background 0.1s ease;
+            user-select: none;
+        }
+
+        .combo-option:hover,
+        .combo-option.active {
+            background: #eff6ff;
+            color: #1d4ed8;
+            font-weight: 600;
+        }
+
+        .combo-empty {
+            padding: 7px 9px;
+            font-size: 8.5pt;
+            color: #64748b;
+            font-style: italic;
+        }
+
+        /* Header / Kop Dokumen Resmi Corporate */
+        .corp-header {
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-between;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #111827;
+            margin-bottom: 3px;
+        }
+
+        .corp-header-rule {
+            border-bottom: 0.75px solid #6b7280;
+            margin-bottom: 22px;
+        }
+
+        .company-title {
+            font-size: 12.5pt;
+            font-weight: 800;
+            color: #111827;
+            letter-spacing: 0.6px;
+            margin: 0;
+            text-transform: uppercase;
+        }
+
+        .company-sub {
+            font-size: 8.5pt;
+            color: #4b5563;
+            margin-top: 2px;
+            letter-spacing: 0.2px;
+        }
+
+        .doc-classification {
+            font-size: 7.5pt;
+            font-weight: 700;
+            letter-spacing: 0.9px;
+            text-transform: uppercase;
+            color: #374151;
+            border: 1px solid #9ca3af;
+            padding: 3px 8px;
+            border-radius: 2px;
+            white-space: nowrap;
+        }
+
+        .doc-title-container {
+            text-align: center;
+            margin: 0 0 20px 0;
+        }
+
+        .doc-title {
+            font-size: 13pt;
+            font-weight: 800;
+            text-transform: uppercase;
+            color: #111827;
+            margin: 0;
+            letter-spacing: 0.9px;
+            display: inline-block;
+            border-bottom: 1.5px solid #111827;
+            padding-bottom: 3px;
+        }
+
+        .doc-number-row {
+            font-size: 9.5pt;
+            color: #374151;
+            margin-top: 6px;
+            font-weight: 600;
+            letter-spacing: 0.2px;
+        }
+
+        /* Intro & Paragraf */
+        .intro-text {
+            text-align: justify;
+            margin: 12px 0;
+            font-size: 9.5pt;
+            line-height: 1.6;
+            color: #1f2937;
+        }
+
+        /* Pihak-Pihak */
+        .party-box {
+            margin: 10px 0 12px 0;
+            font-size: 9.5pt;
+        }
+
+        .party-title {
+            font-weight: 700;
+            color: #111827;
+            margin-bottom: 5px;
+            font-size: 9.5pt;
+        }
+
+        .party-title-sub {
+            font-weight: 500;
+            color: #4b5563;
+        }
+
+        .party-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-left: 16px;
+            margin-bottom: 4px;
+        }
+
+        .party-table td {
+            padding: 2.5px 4px;
+            vertical-align: top;
+            color: #111827;
+        }
+
+        .party-label {
+            width: 165px;
+            color: #374151;
+        }
+
+        .party-sep {
+            width: 14px;
+            text-align: center;
+            color: #374151;
+        }
+
+        /* Tabel Rincian Aset */
+        .asset-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 14px 0 18px 0;
+            font-size: 8.8pt;
+        }
+
+        .asset-table th {
+            background-color: #f3f4f6;
+            border: 1px solid #4b5563;
+            padding: 7px 8px;
+            text-align: center;
+            font-weight: 700;
+            color: #111827;
+            letter-spacing: 0.1px;
+        }
+
+        .asset-table td {
+            border: 1px solid #6b7280;
+            padding: 7px 8px;
+            vertical-align: top;
+            color: #111827;
+            line-height: 1.45;
+        }
+
+        .text-center {
+            text-align: center;
+        }
+
+        .table-action-col {
+            width: 35px;
+            text-align: center;
+        }
+
+        .btn-del-row {
+            color: #dc2626;
+            background: transparent;
+            border: none;
+            cursor: pointer;
+            font-size: 10.5pt;
+            padding: 2px;
+            transition: color 0.15s ease;
+        }
+
+        .btn-del-row:hover {
+            color: #991b1b;
+        }
+
+        /* Ketentuan Serah Terima (Resmi, bersih, bernomor) */
+        .clauses-box {
+            border-top: 1px solid #d1d5db;
+            border-bottom: 1px solid #d1d5db;
+            padding: 11px 2px;
+            margin: 14px 0 16px 0;
+            font-size: 8.8pt;
+            color: #1f2937;
+            line-height: 1.55;
+        }
+
+        .clauses-box h4 {
+            margin: 0 0 6px 0;
+            font-size: 9pt;
+            font-weight: 700;
+            color: #111827;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+        }
+
+        .clauses-list {
+            margin: 0;
+            padding-left: 18px;
+            text-align: justify;
+        }
+
+        .clauses-list li {
+            margin-bottom: 4px;
+        }
+
+        .clauses-list li:last-child {
+            margin-bottom: 0;
+        }
+
+        /* Kolom Tanda Tangan */
+        .signature-table {
+            width: 100%;
+            margin-top: 22px;
+            font-size: 9pt;
+            text-align: center;
+            page-break-inside: avoid;
+            border-collapse: collapse;
+        }
+
+        .signature-table td {
+            vertical-align: top;
+            padding: 0 12px;
+        }
+
+        .sign-heading {
+            font-size: 9pt;
+            color: #334155;
+            font-weight: 500;
+        }
+
+        .sign-space {
+            height: 62px;
+        }
+
+        .sign-line {
+            display: inline-block;
+            min-width: 195px;
+            border-bottom: 1px solid #0f172a;
+            padding: 0 8px 3px 8px;
+            margin-bottom: 4px;
+            font-weight: 700;
+            color: #0f172a;
+        }
+
+        .sign-line [contenteditable="true"] {
+            border-bottom: none;
+            background-color: transparent;
+        }
+
+        .sign-line [contenteditable="true"]:hover,
+        .sign-line [contenteditable="true"]:focus {
+            background-color: rgba(224, 242, 254, 0.7);
+        }
+
+        .sign-role {
+            font-size: 8.5pt;
+            color: #64748b;
+            margin-top: 1px;
+        }
+
+        .sign-role [contenteditable="true"] {
+            display: inline-block;
+        }
+
+        /* Print Media Query */
+        @media print {
+            html, body {
+                width: 210mm;
+                background: #ffffff;
+                margin: 0;
+                padding: 0;
+                font-size: 10pt;
+                color: #000000;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+
+            .bast-toolbar, .no-print, .table-action-col, .btn-del-row, .combo-dropdown {
+                display: none !important;
+            }
+
+            .combo-field {
+                background-image: none !important;
+            }
+
+            span.combo-field {
+                min-width: 0;
+                padding-right: 0 !important;
+            }
+
+            .bast-container {
+                width: 100%;
+                max-width: none;
+                margin: 0;
+                padding: 20mm 18mm 14mm 18mm;
+                box-shadow: none;
+                border: none;
+                border-radius: 0;
+            }
+
+            [contenteditable="true"] {
+                border-bottom: none !important;
+                background-color: transparent !important;
+                box-shadow: none !important;
+                padding: 0 !important;
+            }
+
+            .doc-title {
+                border-bottom: 1.5px solid #111827 !important;
+                padding-bottom: 3px !important;
+            }
+
+            .asset-table {
+                width: 100%;
+                table-layout: fixed;
+                border-collapse: collapse;
+                border: 1px solid #4b5563 !important;
+            }
+
+            .asset-table th,
+            .asset-table td,
+            .asset-table td[contenteditable="true"] {
+                padding: 5px 6px !important;
+                word-wrap: break-word;
+                overflow-wrap: break-word;
+                border: 1px solid #4b5563 !important;
+            }
+
+            .asset-table th:first-child,
+            .asset-table td:first-child {
+                padding: 5px 3px !important;
+                white-space: nowrap;
+            }
+
+            .signature-table {
+                margin-top: 14px !important;
+            }
+
+            .sign-space {
+                height: 50px !important;
+            }
+
+            .clauses-box {
+                background-color: transparent !important;
+                border-left: none !important;
+                border-top: 1px solid #9ca3af !important;
+                border-bottom: 1px solid #9ca3af !important;
+            }
+
+            .asset-table th {
+                background-color: #f3f4f6 !important;
+                color: #111827 !important;
+            }
+        }
+
+        body.is-embedded {
+            background-color: #f4f6f9;
+            padding: 16px;
+        }
+        body.is-embedded .bast-toolbar a[href="/"] {
+            display: none !important;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Toolbar Pengaturan & Cetak (Disembunyikan saat cetak) -->
+    <div class="bast-toolbar no-print">
+        <div class="toolbar-left">
+            <a href="/" class="btn btn-secondary" style="text-decoration: none;" title="Kembali ke ITAM">
+                <i class="fa-solid fa-arrow-left"></i> ITAM
+            </a>
+
+            <div class="date-picker-group">
+                <label for="docDatePicker">Tanggal:</label>
+                <input type="date" id="docDatePicker" title="Ubah tanggal untuk mengupdate hari, tanggal, bulan, tahun otomatis">
+            </div>
+
+            <button type="button" class="btn btn-secondary" id="btnAddRow">
+                <i class="fa-solid fa-plus"></i> Tambah Baris
+            </button>
+
+            <button type="button" class="btn btn-secondary" id="btnResetData" title="Kembalikan format ke contoh default">
+                <i class="fa-solid fa-rotate-left"></i> Reset
+            </button>
+        </div>
+
+        <div class="toolbar-right">
+            <span class="autosave-hint" id="autosaveHint">
+                <i class="fa-regular fa-circle-check"></i> Tersimpan
+            </span>
+            <button type="button" class="btn btn-primary" onclick="window.print()" title="Cetak / Simpan PDF" aria-label="Cetak / Simpan PDF">
+                <i class="fa-solid fa-print"></i> Cetak
+            </button>
+        </div>
+    </div>
+
+    <!-- Lembar Dokumen BAST -->
+    <div class="bast-container" id="bastDocument" spellcheck="false">
+
+        <!-- Judul Dokumen & Nomor BAST -->
+        <div class="doc-title-container">
+            <h2 class="doc-title" contenteditable="true">BERITA ACARA SERAH TERIMA ASET IT</h2>
+            <div class="doc-number-row">
+                Nomor: <span contenteditable="true" id="bastDocNumber">001/BAST-IT/XI/2026</span>
+            </div>
+        </div>
+
+        <!-- Kalimat Pembuka (Tanggal, Hari, Bulan, Tahun, Lokasi) -->
+        <p class="intro-text">
+            Pada hari ini, <strong id="txtHari" contenteditable="true">Kamis</strong>, tanggal <strong id="txtTanggal" contenteditable="true">19</strong> bulan <strong id="txtBulan" contenteditable="true">November</strong> tahun <strong id="txtTahun" contenteditable="true">2026</strong>, bertempat di <span contenteditable="true" id="txtLokasi">Kantor PT. Bali Maya Permai Food Canning</span>, kami yang bertanda tangan di bawah ini:
+        </p>
+
+        <!-- 1. Pihak Pertama (Yang Menyerahkan) -->
+        <div class="party-box">
+            <div class="party-title">1. Pihak Pertama <span class="party-title-sub">(Yang Menyerahkan)</span></div>
+            <table class="party-table">
+                <tr>
+                    <td class="party-label">Nama Lengkap</td>
+                    <td class="party-sep">:</td>
+                    <td><strong contenteditable="true" id="pihak1Nama" class="placeholder-text" data-placeholder="[Nama Lengkap Karyawan]">[Nama Lengkap Karyawan]</strong></td>
+                </tr>
+                <tr>
+                    <td class="party-label">Jabatan / Departemen</td>
+                    <td class="party-sep">:</td>
+                    <td><span contenteditable="true" id="pihak1Jabatan" class="placeholder-text combo-field" data-combo="department" data-placeholder="[Pilih / ketik Departemen]">[Pilih / ketik Departemen]</span></td>
+                </tr>
+            </table>
+        </div>
+
+        <!-- 2. Pihak Kedua (Yang Menerima) -->
+        <div class="party-box">
+            <div class="party-title">2. Pihak Kedua <span class="party-title-sub">(Yang Menerima)</span></div>
+            <table class="party-table">
+                <tr>
+                    <td class="party-label">Nama Lengkap</td>
+                    <td class="party-sep">:</td>
+                    <td><strong contenteditable="true" id="pihak2Nama">Muhammad Alfin</strong></td>
+                </tr>
+                <tr>
+                    <td class="party-label">Jabatan / Departemen</td>
+                    <td class="party-sep">:</td>
+                    <td><span contenteditable="true" id="pihak2Jabatan" class="combo-field" data-combo="department" data-placeholder="[Pilih / ketik Departemen]">Information Technology (IT)</span></td>
+                </tr>
+            </table>
+        </div>
+
+        <!-- Paragraf Pernyataan Penyerahan -->
+        <p class="intro-text">
+            Dengan ini Pihak Pertama menyerahkan aset Teknologi Informasi (IT) kepada Pihak Kedua, dan Pihak Kedua menyatakan telah menerima aset tersebut dalam keadaan <span contenteditable="true" id="txtKondisiUmum"><strong>baik / sesuai kondisi tercatat</strong></span> dengan rincian sebagai berikut:
+        </p>
+
+        <!-- Tabel Rincian Aset IT -->
+        <table class="asset-table" id="assetTable">
+            <thead>
+                <tr>
+                    <th style="width: 6%; white-space: nowrap;">No</th>
+                    <th style="width: 16%;">Nama / Jenis Perangkat</th>
+                    <th style="width: 18%;">Merek &amp; Tipe</th>
+                    <th style="width: 18%;">Serial Number / Kode Aset</th>
+                    <th style="width: 16%;">Kelengkapan</th>
+                    <th style="width: 11%; white-space: nowrap;">Kondisi</th>
+                    <th style="width: 15%;">Keterangan</th>
+                    <th class="table-action-col no-print" style="width: 4%;">Aksi</th>
+                </tr>
+            </thead>
+            <tbody id="assetTableBody">
+                <tr>
+                    <td class="text-center row-number">1</td>
+                    <td contenteditable="true" class="placeholder-text combo-field" data-combo="device" data-placeholder="[Pilih / ketik: Laptop]">[Pilih / ketik: Laptop]</td>
+                    <td contenteditable="true" class="placeholder-text" data-placeholder="[Contoh: ThinkPad T14]">[Contoh: ThinkPad T14]</td>
+                    <td contenteditable="true" class="placeholder-text" data-placeholder="[SN / ID Aset]">[SN / ID Aset]</td>
+                    <td contenteditable="true" class="placeholder-text" data-placeholder="[Charger, tas, dll.]">[Charger, tas, dll.]</td>
+                    <td contenteditable="true" class="text-center combo-field" data-combo="condition" data-placeholder="[Pilih kondisi]">Baik</td>
+                    <td contenteditable="true" class="placeholder-text" data-placeholder="[Pengadaan / Penggantian]">[Pengadaan / Penggantian]</td>
+                    <td class="table-action-col no-print">
+                        <button type="button" class="btn-del-row" onclick="deleteRow(this)" title="Hapus baris ini"><i class="fa-solid fa-trash-can"></i></button>
+                    </td>
+                </tr>
+                <tr>
+                    <td class="text-center row-number">2</td>
+                    <td contenteditable="true" class="placeholder-text combo-field" data-combo="device" data-placeholder="[Pilih / ketik: Monitor]">[Pilih / ketik: Monitor]</td>
+                    <td contenteditable="true" class="placeholder-text" data-placeholder="[Contoh: Dell 24&quot;]">[Contoh: Dell 24&quot;]</td>
+                    <td contenteditable="true" class="placeholder-text" data-placeholder="[SN / ID Aset]">[SN / ID Aset]</td>
+                    <td contenteditable="true" class="placeholder-text" data-placeholder="[Kabel power, HDMI]">[Kabel power, HDMI]</td>
+                    <td contenteditable="true" class="text-center combo-field" data-combo="condition" data-placeholder="[Pilih kondisi]">Baik</td>
+                    <td contenteditable="true" class="placeholder-text" data-placeholder="-">-</td>
+                    <td class="table-action-col no-print">
+                        <button type="button" class="btn-del-row" onclick="deleteRow(this)" title="Hapus baris ini"><i class="fa-solid fa-trash-can"></i></button>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+
+        <!-- Ketentuan Serah Terima -->
+        <div class="clauses-box">
+            <h4 contenteditable="true">Ketentuan Serah Terima</h4>
+            <ol class="clauses-list" contenteditable="true" id="clausesList">
+                <li>Pihak Pertama telah menyerahkan kembali seluruh aset Teknologi Informasi (IT) milik perusahaan kepada Pihak Kedua (Tim IT) sesuai rincian dan kondisi sebagaimana tercatat pada tabel di atas.</li>
+                <li>Pihak Kedua telah memeriksa kondisi fisik, kelengkapan, dan fungsi perangkat, serta memastikan akun dan data internal perusahaan telah diamankan/diserahterimakan.</li>
+                <li>Dengan ditandatanganinya berita acara ini, hak guna dan tanggung jawab Pihak Pertama atas peminjaman aset IT tersebut dinyatakan telah selesai.</li>
+            </ol>
+        </div>
+
+        <p class="intro-text" contenteditable="true">
+            Demikian Berita Acara Serah Terima ini dibuat dengan sebenarnya untuk dipergunakan sebagaimana mestinya.
+        </p>
+
+        <!-- Kolom Tanda Tangan -->
+        <table class="signature-table" data-sign-v2="true">
+            <tr>
+                <td style="width: 48%;">
+                    <div class="sign-heading">Yang Menyerahkan,</div>
+                    <div class="sign-space"></div>
+                    <div class="sign-line"><span contenteditable="true" id="signPihak1Nama" class="placeholder-text" data-placeholder="[Nama Lengkap]">[Nama Lengkap]</span></div>
+                    <div class="sign-role"><span contenteditable="true" id="signPihak1Role" class="placeholder-text" data-placeholder="[Jabatan / Departemen]">[Jabatan / Departemen]</span></div>
+                </td>
+                <td style="width: 4%;"></td>
+                <td style="width: 48%;">
+                    <div class="sign-heading">Yang Menerima,</div>
+                    <div class="sign-space"></div>
+                    <div class="sign-line"><span contenteditable="true" id="signPihak2Nama">Muhammad Alfin</span></div>
+                    <div class="sign-role"><span contenteditable="true" id="signPihak2Role" data-placeholder="[Jabatan / Departemen]">Information Technology (IT)</span></div>
+                </td>
+            </tr>
+            <tr>
+                <td colspan="3" style="padding-top: 24px;">
+                    <div class="sign-heading">Mengetahui,</div>
+                    <div class="sign-space"></div>
+                    <div class="sign-line"><span contenteditable="true" id="signMengetahuiNama">Dzulky Rahman</span></div>
+                    <div class="sign-role"><span contenteditable="true" id="signMengetahuiRole">IT Supervisor</span></div>
+                </td>
+            </tr>
+        </table>
+
+    </div>
+
+    <!-- Script Pengelolaan Tanggal Otomatis & Interaksi Editable -->
+    <script>
+        if (new URLSearchParams(window.location.search).get('embed') === '1') {
+            document.body.classList.add('is-embedded');
+        }
+        const namaHari = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+        const namaBulan = [
+            'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
+            'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'
+        ];
+        const bulanRomawi = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII'];
+
+        // Sinkronisasi Tanggal (Hari, Tanggal, Bulan, Tahun)
+        function applyDate(dateObj) {
+            const dayIndex = dateObj.getDay();
+            const dateNum = dateObj.getDate();
+            const monthIndex = dateObj.getMonth();
+            const yearNum = dateObj.getFullYear();
+
+            // Set hari, tanggal, bulan, tahun
+            document.getElementById('txtHari').textContent = namaHari[dayIndex];
+            document.getElementById('txtTanggal').textContent = dateNum;
+            document.getElementById('txtBulan').textContent = namaBulan[monthIndex];
+            document.getElementById('txtTahun').textContent = yearNum;
+        }
+
+        // Inisialisasi Tanggal Saat Halaman Dibuka
+        const datePicker = document.getElementById('docDatePicker');
+        const today = new Date();
+        const yyyy = today.getFullYear();
+        const mm = String(today.getMonth() + 1).padStart(2, '0');
+        const dd = String(today.getDate()).padStart(2, '0');
+        datePicker.value = `${yyyy}-${mm}-${dd}`;
+        applyDate(today);
+
+        // Saat Datepicker diubah oleh user
+        datePicker.addEventListener('change', function() {
+            if (this.value) {
+                const parts = this.value.split('-');
+                const picked = new Date(parts[0], parts[1] - 1, parts[2]);
+                applyDate(picked);
+                saveDraft();
+            }
+        });
+
+        // Setup Placeholder Behavior (klik langsung hilang tulisannya)
+        function initPlaceholders() {
+            document.querySelectorAll('[data-placeholder]').forEach(el => {
+                const ph = el.getAttribute('data-placeholder');
+                
+                // Set initial placeholder style if matching
+                const cur = el.textContent.trim();
+                if (cur === ph || cur.startsWith('[')) {
+                    el.classList.add('placeholder-text');
+                } else {
+                    el.classList.remove('placeholder-text');
+                }
+
+                // Saat diklik / fokus, kosongkan teks jika masih berupa placeholder
+                el.onfocus = function() {
+                    const current = this.textContent.trim();
+                    if (current === ph || current.startsWith('[')) {
+                        this.textContent = '';
+                        this.classList.remove('placeholder-text');
+                    }
+                };
+
+                // Saat kursor keluar (blur), jika dibiarkan kosong, kembalikan placeholder
+                el.onblur = function() {
+                    const current = this.textContent.trim();
+                    if (!current) {
+                        this.textContent = ph;
+                        this.classList.add('placeholder-text');
+                    } else {
+                        this.classList.remove('placeholder-text');
+                    }
+                    saveDraft();
+                };
+            });
+        }
+
+        // Tandai jika nomor dokumen diedit manual oleh user
+        document.getElementById('bastDocNumber').addEventListener('input', function() {
+            this.setAttribute('data-custom-number', 'true');
+            saveDraft();
+        });
+
+        // Sinkronisasi otomatis nama di identitas ke kolom tanda tangan
+        document.getElementById('pihak1Nama').addEventListener('input', function() {
+            const val = this.textContent.trim();
+            const signEl = document.getElementById('signPihak1Nama');
+            if (val && !val.startsWith('[')) {
+                signEl.textContent = val;
+                signEl.classList.remove('placeholder-text');
+            } else {
+                signEl.textContent = '[Nama Lengkap]';
+                signEl.classList.add('placeholder-text');
+            }
+            saveDraft();
+        });
+        document.getElementById('pihak2Nama').addEventListener('input', function() {
+            document.getElementById('signPihak2Nama').textContent = this.textContent;
+            saveDraft();
+        });
+
+        // Update nomor urut tabel
+        function updateRowNumbers() {
+            const rows = document.querySelectorAll('#assetTableBody tr');
+            rows.forEach((row, idx) => {
+                const numCell = row.querySelector('.row-number');
+                if (numCell) numCell.textContent = idx + 1;
+            });
+        }
+
+        // Tambah Baris Aset
+        document.getElementById('btnAddRow').addEventListener('click', function() {
+            const tbody = document.getElementById('assetTableBody');
+            const newRow = document.createElement('tr');
+            newRow.innerHTML = `
+                <td class="text-center row-number"></td>
+                <td contenteditable="true" class="placeholder-text combo-field" data-combo="device" data-placeholder="[Pilih / ketik: Laptop]">[Pilih / ketik: Laptop]</td>
+                <td contenteditable="true" class="placeholder-text" data-placeholder="[Contoh: ThinkPad T14]">[Contoh: ThinkPad T14]</td>
+                <td contenteditable="true" class="placeholder-text" data-placeholder="[SN / ID Aset]">[SN / ID Aset]</td>
+                <td contenteditable="true" class="placeholder-text" data-placeholder="[Charger, tas, dll.]">[Charger, tas, dll.]</td>
+                <td contenteditable="true" class="text-center combo-field" data-combo="condition" data-placeholder="[Pilih kondisi]">Baik</td>
+                <td contenteditable="true" class="placeholder-text" data-placeholder="-">-</td>
+                <td class="table-action-col no-print">
+                    <button type="button" class="btn-del-row" onclick="deleteRow(this)" title="Hapus baris ini"><i class="fa-solid fa-trash-can"></i></button>
+                </td>
+            `;
+            tbody.appendChild(newRow);
+            updateRowNumbers();
+            initPlaceholders();
+            attachComboAttributes();
+            saveDraft();
+
+            // Fokus ke kolom jenis perangkat yang baru ditambahkan
+            const firstEditable = newRow.querySelector('td[contenteditable="true"]');
+            if (firstEditable) firstEditable.focus();
+        });
+
+        // Hapus Baris Aset
+        window.deleteRow = function(btn) {
+            const row = btn.closest('tr');
+            const tbody = document.getElementById('assetTableBody');
+            if (tbody.querySelectorAll('tr').length <= 1) {
+                alert('Tabel minimal memiliki 1 baris aset!');
+                return;
+            }
+            if (confirm('Hapus baris aset ini?')) {
+                row.remove();
+                updateRowNumbers();
+                saveDraft();
+            }
+        };
+
+        // Reset Data ke Contoh Default
+        document.getElementById('btnResetData').addEventListener('click', function() {
+            if (confirm('Kembalikan format data ke contoh default? Data yang Anda ketik akan di-reset.')) {
+                for (let i = 1; i <= 11; i++) {
+                    localStorage.removeItem('snipe_bast_draft' + (i === 1 ? '' : '_v' + i));
+                    localStorage.removeItem('snipe_bast_date' + (i === 1 ? '' : '_v' + i));
+                }
+                location.reload();
+            }
+        });
+
+        // Simpan Otomatis (Auto-Save) ke localStorage
+        function saveDraft() {
+            const docContainer = document.getElementById('bastDocument');
+            localStorage.setItem('snipe_bast_draft_v11', docContainer.innerHTML);
+            localStorage.setItem('snipe_bast_date_v11', datePicker.value);
+        }
+
+        // Simpan setiap kali ada ketikan pada elemen editable
+        document.getElementById('bastDocument').addEventListener('input', function() {
+            saveDraft();
+        });
+
+        function syncPartyRole(el) {
+            if (!el) return;
+            const val = el.textContent.trim();
+            if (el.id === 'pihak1Jabatan') {
+                const signRole = document.getElementById('signPihak1Role');
+                if (!signRole) return;
+                if (val && !val.startsWith('[')) {
+                    signRole.textContent = val;
+                    signRole.classList.remove('placeholder-text');
+                } else {
+                    signRole.textContent = '[Jabatan / Departemen]';
+                    signRole.classList.add('placeholder-text');
+                }
+            } else if (el.id === 'pihak2Jabatan') {
+                const signRole = document.getElementById('signPihak2Role');
+                if (!signRole) return;
+                if (val && !val.startsWith('[')) {
+                    signRole.textContent = val;
+                    signRole.classList.remove('placeholder-text');
+                } else {
+                    signRole.textContent = '[Jabatan / Departemen]';
+                    signRole.classList.add('placeholder-text');
+                }
+            }
+        }
+
+        function bindNameSyncListeners() {
+            const p1 = document.getElementById('pihak1Nama');
+            if (p1) {
+                p1.addEventListener('input', function() {
+                    const val = this.textContent.trim();
+                    const signEl = document.getElementById('signPihak1Nama');
+                    if (!signEl) return;
+                    if (val && !val.startsWith('[')) {
+                        signEl.textContent = val;
+                        signEl.classList.remove('placeholder-text');
+                    } else {
+                        signEl.textContent = '[Nama Lengkap]';
+                        signEl.classList.add('placeholder-text');
+                    }
+                    saveDraft();
+                });
+            }
+            const p2 = document.getElementById('pihak2Nama');
+            if (p2) {
+                p2.addEventListener('input', function() {
+                    const signEl = document.getElementById('signPihak2Nama');
+                    if (signEl) signEl.textContent = this.textContent;
+                    saveDraft();
+                });
+            }
+            ['pihak1Jabatan', 'pihak2Jabatan'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) {
+                    el.addEventListener('input', function() {
+                        syncPartyRole(this);
+                        saveDraft();
+                    });
+                }
+            });
+        }
+
+        // Pulihkan draft jika ada tersimpan di browser (dengan migrasi otomatis dari v10 ke layout corporate v11)
+        window.addEventListener('DOMContentLoaded', function() {
+            for (let i = 1; i <= 9; i++) {
+                localStorage.removeItem('snipe_bast_draft' + (i === 1 ? '' : '_v' + i));
+                localStorage.removeItem('snipe_bast_date' + (i === 1 ? '' : '_v' + i));
+            }
+
+            const savedDraftV11 = localStorage.getItem('snipe_bast_draft_v11');
+            const savedDateV11 = localStorage.getItem('snipe_bast_date_v11');
+            const legacyDraftV10 = localStorage.getItem('snipe_bast_draft_v10');
+            const legacyDateV10 = localStorage.getItem('snipe_bast_date_v10');
+
+            if (savedDraftV11) {
+                document.getElementById('bastDocument').innerHTML = savedDraftV11;
+                if (savedDateV11) datePicker.value = savedDateV11;
+                // Hapus kop surat & rapikan lebar kolom tabel pada draft v11 lama agar 1 halaman A4 penuh
+                document.querySelectorAll('#bastDocument .corp-header, #bastDocument .corp-header-rule').forEach(el => el.remove());
+                const thWidths = ['6%', '16%', '18%', '18%', '16%', '11%', '15%'];
+                document.querySelectorAll('#assetTable thead th:not(.table-action-col)').forEach((th, i) => {
+                    if (thWidths[i]) th.style.width = thWidths[i];
+                    if (i === 0 || i === 5) th.style.whiteSpace = 'nowrap';
+                });
+                // Sinkronkan label jabatan TTD jika masih memakai label lama "Pihak Pertama/Kedua"
+                const r1 = document.getElementById('signPihak1Role');
+                if (r1 && /^Pihak Pertama/i.test(r1.textContent.trim())) {
+                    r1.setAttribute('data-placeholder', '[Jabatan / Departemen]');
+                    syncPartyRole(document.getElementById('pihak1Jabatan'));
+                }
+                const r2 = document.getElementById('signPihak2Role');
+                if (r2 && /^Pihak Kedua/i.test(r2.textContent.trim())) {
+                    r2.setAttribute('data-placeholder', '[Jabatan / Departemen]');
+                    syncPartyRole(document.getElementById('pihak2Jabatan'));
+                }
+            } else if (legacyDraftV10) {
+                // Migrasi nilai ketikan user dari draft v10 ke struktur dokumen corporate v11
+                const temp = document.createElement('div');
+                temp.innerHTML = legacyDraftV10;
+                const copyText = (id) => {
+                    const src = temp.querySelector('#' + id);
+                    const dst = document.getElementById(id);
+                    if (src && dst) {
+                        const txt = src.textContent.trim();
+                        if (txt && !txt.startsWith('[')) {
+                            dst.textContent = txt;
+                            dst.classList.remove('placeholder-text');
+                        }
+                    }
+                };
+                ['bastDocNumber', 'txtLokasi', 'pihak1Nama', 'pihak1Jabatan', 'pihak2Nama', 'pihak2Jabatan', 'signPihak1Nama', 'signPihak2Nama', 'signMengetahuiNama', 'signMengetahuiRole'].forEach(copyText);
+                const oldTbody = temp.querySelector('#assetTableBody');
+                const newTbody = document.getElementById('assetTableBody');
+                if (oldTbody && newTbody && oldTbody.querySelectorAll('tr').length > 0) {
+                    newTbody.innerHTML = oldTbody.innerHTML;
+                }
+                if (legacyDateV10) {
+                    datePicker.value = legacyDateV10;
+                    const parts = legacyDateV10.split('-');
+                    if (parts.length === 3) applyDate(new Date(parts[0], parts[1] - 1, parts[2]));
+                }
+                localStorage.removeItem('snipe_bast_draft_v10');
+                localStorage.removeItem('snipe_bast_date_v10');
+                saveDraft();
+            }
+
+            bindNameSyncListeners();
+            attachComboAttributes();
+            initPlaceholders();
+            syncBastMasterDataFromItam();
+            applyBastAssetPrefill();
+        });
+
+        function applyBastAssetPrefill() {
+            const params = new URLSearchParams(window.location.search);
+            if (params.get('from_asset') !== '1') return;
+
+            const setField = (id, val) => {
+                const el = document.getElementById(id);
+                if (!el || !val) return;
+                el.textContent = val;
+                el.classList.remove('placeholder-text');
+            };
+
+            const holder = params.get('holder');
+            const dept = params.get('department');
+            const loc = params.get('location');
+            const device = params.get('device');
+            const brandModel = params.get('brand_model');
+            const serial = params.get('serial');
+
+            if (holder) {
+                setField('pihak1Nama', holder);
+                setField('signPihak1Nama', holder);
+            }
+            if (dept) {
+                setField('pihak1Jabatan', dept);
+                setField('signPihak1Role', dept);
+            }
+            if (loc) {
+                setField('txtLokasi', loc);
+            }
+
+            const firstRow = document.querySelector('#assetTableBody tr');
+            if (firstRow) {
+                const cells = firstRow.querySelectorAll('td');
+                if (device && cells[1]) { cells[1].textContent = device; cells[1].classList.remove('placeholder-text'); }
+                if (brandModel && cells[2]) { cells[2].textContent = brandModel; cells[2].classList.remove('placeholder-text'); }
+                if (serial && cells[3]) { cells[3].textContent = serial; cells[3].classList.remove('placeholder-text'); }
+            }
+        }
+
+        async function syncBastMasterDataFromItam() {
+            try {
+                const res = await fetch('/itam/master-data', {
+                    credentials: 'same-origin',
+                    cache: 'no-store',
+                    headers: { 'Accept': 'application/json' }
+                });
+                if (!res.ok) return;
+                const data = await res.json();
+                if (Array.isArray(data.categories) && data.categories.length > 0) {
+                    COMBO_OPTIONS.device = data.categories.map(c => c.name);
+                }
+                if (Array.isArray(data.departments) && data.departments.length > 0) {
+                    COMBO_OPTIONS.department = data.departments.map(d => d.name);
+                }
+            } catch (e) {
+                // Fallback ke daftar bawaan jika dibuka offline
+            }
+        }
+
+        // === Combo Dropdown (Bisa Pilih Dropdown & Bisa Ketik Bebas) ===
+        const COMBO_OPTIONS = {
+            device: [
+                'PC', 'Laptop', 'Mini PC', 'Monitor', 'IP Phone', 'CCTV',
+                'Printer', 'Scanner', 'Server', 'Router', 'Switch',
+                'Access Point', 'Modem', 'NAS / Storage', 'UPS',
+                'Peripheral', 'Aksesoris'
+            ],
+            department: [
+                'Human Resources (HR)',
+                'General Affairs (GA)',
+                'Information Technology (IT)',
+                'Export & Import (EXIM)',
+                'New Product Development (NPD)',
+                'Gudang / Warehouse',
+                'Marketing',
+                'Sales',
+                'Purchasing',
+                'Food Service',
+                'Tax',
+                'Cost Control',
+                'Finance',
+                'Collector',
+                'Accounting',
+                'Direktur',
+                'Sekretaris',
+                'Analyst'
+            ],
+            condition: [
+                'Baik', 'Cukup', 'Rusak Ringan', 'Rusak Berat'
+            ]
+        };
+
+        const comboDropdownEl = document.createElement('div');
+        comboDropdownEl.id = 'comboDropdown';
+        comboDropdownEl.className = 'combo-dropdown no-print';
+        document.body.appendChild(comboDropdownEl);
+
+        let activeComboTarget = null;
+        let activeComboIndex = -1;
+
+        // Pastikan atribut combo tetap terpasang (termasuk untuk draft lama di localStorage)
+        function attachComboAttributes() {
+            ['pihak1Jabatan', 'pihak2Jabatan'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) {
+                    el.setAttribute('data-combo', 'department');
+                    el.classList.add('combo-field');
+                }
+            });
+            document.querySelectorAll('#assetTableBody tr').forEach(row => {
+                const deviceCell = row.querySelector('td:nth-child(2)');
+                if (deviceCell) {
+                    deviceCell.setAttribute('data-combo', 'device');
+                    deviceCell.classList.add('combo-field');
+                }
+                const condCell = row.querySelector('td:nth-child(6)');
+                if (condCell) {
+                    condCell.setAttribute('data-combo', 'condition');
+                    condCell.classList.add('combo-field');
+                    if (condCell.getAttribute('data-placeholder') === 'Baik') {
+                        condCell.setAttribute('data-placeholder', '[Pilih kondisi]');
+                        condCell.classList.remove('placeholder-text');
+                    }
+                }
+            });
+        }
+
+        function positionComboDropdown(target) {
+            if (!target) return;
+            const rect = target.getBoundingClientRect();
+            const width = Math.max(rect.width, 200);
+            comboDropdownEl.style.width = width + 'px';
+
+            const spaceBelow = window.innerHeight - rect.bottom;
+            const estHeight = 230;
+            let top = rect.bottom + 4;
+            if (spaceBelow < estHeight && rect.top > estHeight) {
+                top = rect.top - Math.min(comboDropdownEl.offsetHeight || estHeight, estHeight) - 4;
+            }
+            const left = Math.min(rect.left, window.innerWidth - width - 10);
+            comboDropdownEl.style.top = Math.max(8, top) + 'px';
+            comboDropdownEl.style.left = Math.max(8, left) + 'px';
+        }
+
+        function renderComboDropdown(target, filterText = '') {
+            const type = target.getAttribute('data-combo');
+            const list = COMBO_OPTIONS[type] || [];
+            const query = filterText.trim().toLowerCase();
+            const isPlaceholder = query.startsWith('[');
+            const filtered = (!query || isPlaceholder)
+                ? list
+                : list.filter(item => item.toLowerCase().includes(query));
+
+            const titleMap = {
+                department: 'Pilih Departemen (atau ketik bebas)',
+                device: 'Pilih Jenis Perangkat (atau ketik bebas)',
+                condition: 'Pilih Kondisi (atau ketik bebas)'
+            };
+            const title = titleMap[type] || 'Pilih opsi (atau ketik bebas)';
+            let html = `<div class="combo-dropdown-header"><span>${title}</span></div>`;
+
+            if (filtered.length > 0) {
+                filtered.forEach((item, idx) => {
+                    html += `<div class="combo-option" data-value="${item.replace(/"/g, '&quot;')}" data-idx="${idx}">${item}</div>`;
+                });
+            } else {
+                html += `<div class="combo-empty">Tidak ada di daftar — tekan Enter atau lanjut mengetik nilai bebas.</div>`;
+            }
+
+            comboDropdownEl.innerHTML = html;
+            comboDropdownEl.classList.add('open');
+            activeComboIndex = -1;
+            positionComboDropdown(target);
+        }
+
+        function closeComboDropdown() {
+            comboDropdownEl.classList.remove('open');
+            activeComboTarget = null;
+            activeComboIndex = -1;
+        }
+
+        function selectComboValue(value) {
+            if (!activeComboTarget) return;
+            activeComboTarget.textContent = value;
+            activeComboTarget.classList.remove('placeholder-text');
+            syncPartyRole(activeComboTarget);
+            saveDraft();
+            const target = activeComboTarget;
+            closeComboDropdown();
+            target.blur();
+        }
+
+        // Klik opsi di dropdown (gunakan mousedown agar tidak tertutup blur lebih dulu)
+        comboDropdownEl.addEventListener('mousedown', function(e) {
+            const opt = e.target.closest('.combo-option');
+            if (opt) {
+                e.preventDefault();
+                selectComboValue(opt.getAttribute('data-value'));
+            }
+        });
+
+        // Buka dropdown saat fokus / klik pada kolom combo
+        const bastDoc = document.getElementById('bastDocument');
+        bastDoc.addEventListener('focusin', function(e) {
+            const target = e.target.closest('[data-combo]');
+            if (target) {
+                activeComboTarget = target;
+                // Saat baru fokus, tampilkan semua opsi agar mudah langsung memilih
+                renderComboDropdown(target, '');
+            } else {
+                closeComboDropdown();
+            }
+        });
+
+        bastDoc.addEventListener('click', function(e) {
+            const target = e.target.closest('[data-combo]');
+            if (target && !comboDropdownEl.classList.contains('open')) {
+                activeComboTarget = target;
+                renderComboDropdown(target, '');
+            }
+        });
+
+        // Filter daftar secara real-time saat mengetik
+        bastDoc.addEventListener('input', function(e) {
+            const target = e.target.closest('[data-combo]');
+            if (target && activeComboTarget === target) {
+                renderComboDropdown(target, target.textContent);
+            }
+        });
+
+        // Navigasi keyboard (ArrowDown, ArrowUp, Enter, Escape)
+        bastDoc.addEventListener('keydown', function(e) {
+            if (!activeComboTarget || !comboDropdownEl.classList.contains('open')) return;
+            const options = comboDropdownEl.querySelectorAll('.combo-option');
+
+            if (e.key === 'Escape') {
+                closeComboDropdown();
+                return;
+            }
+            if (e.key === 'ArrowDown' && options.length > 0) {
+                e.preventDefault();
+                activeComboIndex = (activeComboIndex + 1) % options.length;
+                options.forEach((o, i) => o.classList.toggle('active', i === activeComboIndex));
+                options[activeComboIndex].scrollIntoView({ block: 'nearest' });
+            } else if (e.key === 'ArrowUp' && options.length > 0) {
+                e.preventDefault();
+                activeComboIndex = (activeComboIndex - 1 + options.length) % options.length;
+                options.forEach((o, i) => o.classList.toggle('active', i === activeComboIndex));
+                options[activeComboIndex].scrollIntoView({ block: 'nearest' });
+            } else if (e.key === 'Enter') {
+                if (activeComboIndex >= 0 && options[activeComboIndex]) {
+                    e.preventDefault();
+                    selectComboValue(options[activeComboIndex].getAttribute('data-value'));
+                } else {
+                    e.preventDefault();
+                    closeComboDropdown();
+                }
+            }
+        });
+
+        // Tutup dropdown jika klik di luar atau saat cetak
+        document.addEventListener('mousedown', function(e) {
+            if (!activeComboTarget) return;
+            if (!comboDropdownEl.contains(e.target) && !activeComboTarget.contains(e.target)) {
+                closeComboDropdown();
+            }
+        });
+        window.addEventListener('scroll', () => activeComboTarget && positionComboDropdown(activeComboTarget), true);
+        window.addEventListener('resize', () => activeComboTarget && positionComboDropdown(activeComboTarget));
+        window.addEventListener('beforeprint', closeComboDropdown);
+    </script>
+</body>
+</html>
